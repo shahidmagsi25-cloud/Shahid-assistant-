@@ -3,33 +3,32 @@ const sendBtn = document.getElementById("sendBtn");
 const userInput = document.getElementById("userInput");
 const chatBox = document.getElementById("chatBox");
 
+function addMessage(text, sender) {
+  const message = document.createElement("p");
+  message.className = "message";
+  message.textContent = sender + ": " + text;
+  chatBox.appendChild(message);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
 function sendMessage() {
   const message = userInput.value.trim();
-
   if (!message) return;
 
-  const userMessage = document.createElement("p");
-  userMessage.className = "message";
-  userMessage.textContent = "You: " + message;
-  chatBox.appendChild(userMessage);
+  addMessage(message, "You");
 
-  const reply = document.createElement("p");
-  reply.className = "message";
-  reply.textContent =
-    "MURSHAD: آپ کا پیغام موصول ہوگیا ہے۔ AI سروس کنیکٹ ہونے کے بعد میں آپ کو مکمل جواب دے سکوں گا۔";
-
-  chatBox.appendChild(reply);
+  addMessage(
+    "آپ کا پیغام موصول ہوگیا ہے۔ AI انجن کنیکٹ ہونے کے بعد میں جواب دوں گا۔",
+    "MURSHAD"
+  );
 
   userInput.value = "";
-  chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 sendBtn.addEventListener("click", sendMessage);
 
-userInput.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
+userInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
 });
 
 document.getElementById("menuBtn").addEventListener("click", () => {
@@ -37,5 +36,14 @@ document.getElementById("menuBtn").addEventListener("click", () => {
 });
 
 document.getElementById("connectBtn").addEventListener("click", () => {
-  alert("YouTube OAuth connection will be added in the next stage.");
+  alert("YouTube OAuth will be connected in the next stage.");
 });
+
+// Register Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("SHAHID ASSISTANT Ready"))
+      .catch(error => console.error("SW Error:", error));
+  });
+}
