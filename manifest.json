@@ -1,17 +1,22 @@
 
 {
+  "id": "./",
   "name": "SHAHID ASSISTANT",
-  "short_name": "Shahid AI",
+  "short_name": "SHAHID AI",
   "description": "Your Personal AI YouTube Manager",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#080d18",
   "theme_color": "#080d18",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
-      "src": "icons/icon.svg",
+      "src": "./icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
