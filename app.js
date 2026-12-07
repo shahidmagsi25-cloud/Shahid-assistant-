@@ -3,8 +3,12 @@ const sendBtn = document.getElementById("sendBtn");
 const userInput = document.getElementById("userInput");
 const chatBox = document.getElementById("chatBox");
 const installBtn = document.getElementById("installBtn");
+const menuBtn = document.getElementById("menuBtn");
+const connectBtn = document.getElementById("connectBtn");
+const sidebar = document.querySelector(".sidebar");
 
 const HISTORY_KEY = "shahid-assistant-chat-v1";
+
 let installPrompt = null;
 
 function loadHistory() {
@@ -14,6 +18,17 @@ function loadHistory() {
     );
   } catch {
     return [];
+  }
+}
+
+function saveHistory(history) {
+  try {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify(history.slice(-100))
+    );
+  } catch (error) {
+    console.error("History save failed:", error);
   }
 }
 
@@ -28,11 +43,7 @@ function addMessage(text, sender, save = true) {
   if (save) {
     const history = loadHistory();
     history.push({ sender, text });
-
-    localStorage.setItem(
-      HISTORY_KEY,
-      JSON.stringify(history.slice(-100))
-    );
+    saveHistory(history);
   }
 }
 
@@ -56,32 +67,66 @@ function sendMessage() {
   addMessage(text, "You");
 
   addMessage(
-    "آپ کا پیغام محفوظ ہوگیا ہے۔ حقیقی AI سروس ابھی کنیکٹ کرنا باقی ہے۔",
+    "آپ کا پیغام موصول ہوگیا ہے۔ MURSHAD AI کا حقیقی Gemini کنکشن اگلے مرحلے میں مکمل ہوگا۔",
     "MURSHAD"
   );
 
   userInput.value = "";
+  userInput.focus();
 }
 
 sendBtn.addEventListener("click", sendMessage);
 
 userInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
 
-document.getElementById("menuBtn")
-  .addEventListener("click", () => {
+// Mobile Menu
 
-    if (confirm("کیا چیٹ ہسٹری صاف کرنی ہے؟")) {
-      localStorage.removeItem(HISTORY_KEY);
-      chatBox.innerHTML = "";
-    }
-  });
+menuBtn.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+});
 
-document.getElementById("connectBtn")
-  .addEventListener("click", () => {
-    alert("YouTube OAuth setup is coming next.");
+// Close mobile menu after navigation
+
+document.querySelectorAll(".navigation a").forEach(link => {
+  link.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+
+    document.querySelectorAll(".navigation a")
+      .forEach(item => item.classList.remove("active"));
+
+    link.classList.add("active");
   });
+});
+
+// Clear Chat History
+
+function clearChatHistory() {
+  if (!confirm("کیا آپ واقعی چیٹ ہسٹری صاف کرنا چاہتے ہیں؟")) {
+    return;
+  }
+
+  localStorage.removeItem(HISTORY_KEY);
+  chatBox.innerHTML = "";
+
+  addMessage(
+    "Assalam-o-Alaikum! I am MURSHAD. How can I help you?",
+    "MURSHAD"
+  );
+}
+
+// YouTube Connection
+
+connectBtn.addEventListener("click", () => {
+  alert(
+    "YouTube OAuth connection ابھی تیار نہیں ہے۔ اسے اگلے مرحلے میں مکمل کریں گے۔"
+  );
+});
+
+// PWA Installation
 
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
@@ -91,23 +136,39 @@ window.addEventListener("beforeinstallprompt", event => {
 
 installBtn.addEventListener("click", async () => {
   if (!installPrompt) {
-    alert("Chrome menu سے Add to Home Screen منتخب کریں۔");
+    alert(
+      "Chrome menu سے Add to Home Screen منتخب کریں۔"
+    );
     return;
   }
 
   installPrompt.prompt();
+
   await installPrompt.userChoice;
 
   installPrompt = null;
   installBtn.hidden = true;
 });
 
+window.addEventListener("appinstalled", () => {
+  installBtn.hidden = true;
+  installPrompt = null;
+});
+
+// Restore previous conversations
+
 restoreHistory();
+
+// Service Worker
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("SHAHID ASSISTANT Ready"))
-      .catch(error => console.error(error));
+      .then(() => {
+        console.log("SHAHID ASSISTANT Ready");
+      })
+      .catch(error => {
+        console.error("Service Worker Error:", error);
+      });
   });
 }
