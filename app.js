@@ -118,11 +118,21 @@ function clearChatHistory() {
   );
 }
 
-// YouTube Connection
+
+// YouTube Channel Information
+
+const channelName = document.getElementById("channelName");
+const subscriberCount = document.getElementById("subscriberCount");
+const totalViews = document.getElementById("totalViews");
+const totalVideos = document.getElementById("totalVideos");
+const analyticsStatus = document.getElementById("analyticsStatus");
 
 connectBtn.addEventListener("click", () => {
+  analyticsStatus.textContent =
+    "YouTube OAuth connection is not configured yet. Real channel analytics will appear after secure Google authorization is added.";
+
   alert(
-    "YouTube OAuth connection ابھی تیار نہیں ہے۔ اسے اگلے مرحلے میں مکمل کریں گے۔"
+    "YouTube connection ابھی مکمل نہیں ہے۔ اگلے مرحلے میں Google OAuth اور YouTube API شامل کریں گے۔"
   );
 });
 
